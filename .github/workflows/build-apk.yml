@@ -1,0 +1,53 @@
+name: Build BlinkScroll Debug APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Download MediaPipe face_landmarker.task model
+        run: |
+          mkdir -p app/src/main/assets
+          if [ ! -f app/src/main/assets/face_landmarker.task ]; then
+            curl -fL -o app/src/main/assets/face_landmarker.task \
+              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+          fi
+          ls -lh app/src/main/assets/face_landmarker.task
+
+      - name: Ensure Gradle wrapper is available
+        run: |
+          if [ ! -f ./gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload app-debug.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blinkscroll-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

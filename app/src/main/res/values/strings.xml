@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlinkScroll</string>
+    <string name="accessibility_service_description">Melakukan gestur geser layar ke atas secara otomatis saat kedua mata berkedip.</string>
+    <string name="notification_channel_name">Deteksi Kedipan</string>
+    <string name="notification_title">BlinkScroll aktif</string>
+    <string name="notification_text">Memantau kedipan mata untuk auto-scroll</string>
+    <string name="notification_action_stop">Berhenti</string>
+</resources>
